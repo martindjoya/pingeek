@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Registro')}"></head>
+<body class="bg-light">
+<div th:replace="~{fragments :: menu}"></div>
+<div class="container mt-5" style="max-width:420px">
+    <h3 class="mb-3">Crear cuenta de cliente</h3>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+    <form th:action="@{/registro}" method="post" class="card card-body shadow-sm">
+        <label class="form-label">Nombre</label>
+        <input type="text" name="nombre" class="form-control mb-3" th:value="${nombreVal}" required>
+        <label class="form-label">Correo</label>
+        <input type="email" name="correo" class="form-control mb-3" th:value="${correoVal}" required>
+        <label class="form-label">Contraseña (mín. 8, con letra y número)</label>
+        <input type="password" name="clave" class="form-control mb-3" required>
+        <button class="btn text-white" style="background:#6f42c1">Registrarme</button>
+    </form>
+</div>
+</body>
+</html>

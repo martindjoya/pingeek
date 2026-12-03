@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Catálogo')}"></head>
+<body class="bg-light">
+<div th:replace="~{fragments :: menu}"></div>
+<div class="container mt-4">
+    <form th:action="@{/catalogo}" method="get" class="row g-2 mb-4">
+        <div class="col-md-5"><input type="text" name="q" th:value="${q}" class="form-control" placeholder="Buscar por nombre"></div>
+        <div class="col-md-4">
+            <select name="categoria" class="form-select">
+                <option value="">Todas las categorías</option>
+                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}" th:selected="${c.id == categoriaSel}"></option>
+            </select>
+        </div>
+        <div class="col-md-3"><button class="btn text-white w-100" style="background:#6f42c1">Buscar</button></div>
+    </form>
+
+    <div class="alert alert-warning" th:if="${pagina.empty}">No encontramos productos</div>
+
+    <div class="row row-cols-1 row-cols-md-4 g-3">
+        <div class="col" th:each="p : ${pagina.content}">
+            <div class="card h-100 shadow-sm">
+                <img th:src="${p.imagen}" class="card-img-top" alt="producto">
+                <div class="card-body">
+                    <h6 class="card-title" th:text="${p.nombre}"></h6>
+                    <p class="mb-1 fw-bold" th:text="'$' + ${#numbers.formatInteger(p.precio, 1, 'POINT')}"></p>
+                    <span class="badge bg-danger" th:if="${p.stock == 0}">Agotado</span>
+                    <span class="badge bg-success" th:if="${p.stock > 0}">Disponible</span>
+                </div>
+                <div class="card-footer bg-white border-0">
+                    <a class="btn btn-outline-secondary btn-sm w-100" th:href="@{/producto/{id}(id=${p.id})}">Ver detalle</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="mt-4 d-flex justify-content-center gap-2 align-items-center">
+        <a class="btn btn-outline-secondary btn-sm" th:if="${pagina.hasPrevious()}"
+           th:href="@{/catalogo(page=${pagina.number - 1}, q=${q}, categoria=${categoriaSel})}">« Anterior</a>
+        <span>Página <b th:text="${pagina.number + 1}"></b> de <b th:text="${pagina.totalPages == 0 ? 1 : pagina.totalPages}"></b></span>
+        <a class="btn btn-outline-secondary btn-sm" th:if="${pagina.hasNext()}"
+           th:href="@{/catalogo(page=${pagina.number + 1}, q=${q}, categoria=${categoriaSel})}">Siguiente »</a>
+    </nav>
+</div>
+</body>
+</html>

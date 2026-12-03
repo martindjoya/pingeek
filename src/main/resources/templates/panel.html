@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Panel')}"></head>
+<body class="bg-light">
+<div th:replace="~{fragments :: menu}"></div>
+<div class="container mt-5">
+    <h3 th:text="${titulo}"></h3>
+    <p class="text-muted" th:text="${texto}"></p>
+</div>
+</body>
+</html>
