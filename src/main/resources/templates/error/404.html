@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('No encontrado')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <div class="oops">
+        <div class="code">404</div>
+        <h1 class="h2 mt-3">No encontramos esa página</h1>
+        <p class="text-muted mb-4">El enlace puede estar mal escrito o el producto ya no existe.</p>
+        <a class="btn-pg" th:href="@{/catalogo}">Ir al catálogo</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

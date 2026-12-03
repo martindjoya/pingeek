@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Producto')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <a th:href="@{/gestor/productos}" class="d-inline-block mt-4 fw-bold text-decoration-none"><i class="bi bi-arrow-left"></i> Volver a productos</a>
+
+    <header class="page-head">
+        <h1 th:text="${p.id == null} ? 'Nuevo producto' : 'Editar producto'">Producto</h1>
+    </header>
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <form th:action="@{/gestor/productos/guardar}" method="post" enctype="multipart/form-data" class="pg-card p-4" style="max-width:720px">
+        <input type="hidden" name="id" th:if="${p.id != null}" th:value="${p.id}">
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label" for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" th:value="${p.nombre}" class="form-control">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="descripcion">Descripción</label>
+                <textarea id="descripcion" name="descripcion" rows="3" class="form-control" th:text="${p.descripcion}"></textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="categoria">Categoría</label>
+                <select id="categoria" name="categoria" class="form-select">
+                    <option value="">Elige una categoría</option>
+                    <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"
+                            th:selected="${p.categoria != null and p.categoria.id == c.id}">Categoría</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="precio">Precio (COP)</label>
+                <input type="number" id="precio" name="precio" min="1" th:value="${p.precio gt 0} ? ${p.precio} : ''" class="form-control">
+            </div>
+
+            <div class="col-12">
+                <label class="form-label" for="foto" th:text="${p.id == null} ? 'Foto del producto' : 'Cambiar foto (opcional)'">Foto del producto</label>
+                <div class="d-flex flex-wrap gap-3 align-items-center">
+                    <img id="vista" th:if="${p.imagen != null and !p.imagen.isEmpty()}" th:src="${p.imagen}" alt="Foto actual"
+                         style="width:120px;height:120px;object-fit:cover;border:2px solid var(--ink);border-radius:14px;box-shadow:var(--hard-s)">
+                    <div id="vacio" th:unless="${p.imagen != null and !p.imagen.isEmpty()}"
+                         class="d-flex align-items-center justify-content-center text-muted"
+                         style="width:120px;height:120px;border:2px dashed var(--ink);border-radius:14px;background:var(--lilac-2)">
+                        <i class="bi bi-image fs-1"></i>
+                    </div>
+                    <div class="flex-grow-1" style="min-width:220px">
+                        <input type="file" id="foto" name="foto" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif"
+                               th:required="${p.id == null}">
+                        <div class="form-text">PNG, JPG, WEBP o GIF, máximo 5 MB. Se ve mejor si es cuadrada (por ejemplo 800 x 800).</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+            <button class="btn-pg"><i class="bi bi-check-lg"></i> Guardar producto</button>
+            <a class="btn-pg light" th:href="@{/gestor/productos}">Cancelar</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+
+<script>
+    document.getElementById('foto').addEventListener('change', function () {
+        var archivo = this.files[0];
+        if (!archivo) return;
+        var vista = document.getElementById('vista');
+        if (!vista) {
+            vista = document.createElement('img');
+            vista.id = 'vista';
+            vista.alt = 'Vista previa';
+            vista.style.cssText = 'width:120px;height:120px;object-fit:cover;border:2px solid var(--ink);border-radius:14px;box-shadow:var(--hard-s)';
+            var vacio = document.getElementById('vacio');
+            vacio.parentNode.replaceChild(vista, vacio);
+        }
+        vista.src = URL.createObjectURL(archivo);
+    });
+</script>
+</body>
+</html>

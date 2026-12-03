@@ -1,20 +1,52 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: cabecera('Ingresar')}"></head>
-<body class="bg-light">
+<body>
 <div th:replace="~{fragments :: menu}"></div>
-<div class="container mt-5" style="max-width:420px">
-    <h3 class="mb-3">Iniciar sesión</h3>
-    <div class="alert alert-success" th:if="${param.registrado}">Cuenta creada. Ya puedes ingresar.</div>
-    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
-    <form th:action="@{/login}" method="post" class="card card-body shadow-sm">
-        <label class="form-label">Correo</label>
-        <input type="email" name="correo" class="form-control mb-3" required>
-        <label class="form-label">Contraseña</label>
-        <input type="password" name="clave" class="form-control mb-3" required>
-        <button class="btn text-white" style="background:#6f42c1">Entrar</button>
-    </form>
-    <p class="mt-3">¿No tienes cuenta? <a th:href="@{/registro}">Regístrate</a></p>
-</div>
+
+<main class="auth">
+    <section class="auth-art">
+        <div>
+            <h2 class="display-6">Tu próximo pin favorito te está esperando.</h2>
+            <p style="color:#cdbff0">Entra para guardar tu carrito, pagar y seguir cada pedido.</p>
+        </div>
+        <div>
+            <p class="small fw-bold mb-2">Cuentas de prueba (clave: Clave1234)</p>
+            <div class="chips">
+                <button type="button" class="chip" data-demo="cliente@pingeek.com">Cliente</button>
+                <button type="button" class="chip" data-demo="gestor@pingeek.com">Gestor</button>
+                <button type="button" class="chip" data-demo="inventario@pingeek.com">Inventario</button>
+                <button type="button" class="chip" data-demo="despachador@pingeek.com">Despachador</button>
+                <button type="button" class="chip" data-demo="admin@pingeek.com">Admin</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-form">
+        <h1 class="h2 mb-1">Iniciar sesión</h1>
+        <p class="text-muted mb-4">Usa tu correo y tu contraseña.</p>
+        <div class="pg-alert pg-alert-ok" th:if="${param.registrado}"><i class="bi bi-check-circle-fill"></i><span>Cuenta creada. Ya puedes ingresar.</span></div>
+        <div th:replace="~{fragments :: alertas}"></div>
+        <form th:action="@{/login}" method="post">
+            <label class="form-label" for="correo">Correo</label>
+            <input type="email" id="correo" name="correo" class="form-control mb-3" required autocomplete="username">
+            <label class="form-label" for="clave">Contraseña</label>
+            <input type="password" id="clave" name="clave" class="form-control mb-4" required autocomplete="current-password">
+            <button class="btn-pg block">Entrar</button>
+        </form>
+        <p class="mt-4 mb-0">¿No tienes cuenta? <a th:href="@{/registro}">Crea una cuenta de cliente</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+
+<script>
+    document.querySelectorAll('[data-demo]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            document.getElementById('correo').value = b.dataset.demo;
+            document.getElementById('clave').value = 'Clave1234';
+        });
+    });
+</script>
 </body>
 </html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Despacho')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments :: titulo('Pedidos por despachar', 'Cada pedido avanza un paso a la vez: Pagado, En preparación, Enviado y Entregado.')}"></div>
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4"><div class="kpi yellow"><b th:text="${porPreparar}">0</b><span>Por preparar</span></div></div>
+        <div class="col-12 col-md-4"><div class="kpi purple"><b th:text="${enPreparacion}">0</b><span>En preparación</span></div></div>
+        <div class="col-12 col-md-4"><div class="kpi mint"><b th:text="${enviados}">0</b><span>En camino</span></div></div>
+    </div>
+
+    <div class="chips mb-4">
+        <a class="chip" th:classappend="${estadoSel == ''} ? 'on'" th:href="@{/despacho/pedidos}">Todos</a>
+        <a class="chip" th:each="e : ${estados}" th:classappend="${estadoSel == e.name()} ? 'on'"
+           th:href="@{/despacho/pedidos(estado=${e.name()})}" th:text="${e.etiqueta}">Estado</a>
+    </div>
+
+    <div class="pg-card p-5 text-center" th:if="${pedidos.empty}">
+        <h2 class="h4">No hay pedidos en este estado</h2>
+        <p class="text-muted mb-3">Prueba con otro filtro.</p>
+        <a class="btn-pg" th:href="@{/despacho/pedidos}">Ver todos</a>
+    </div>
+
+    <div class="pg-table-wrap" th:unless="${pedidos.empty}">
+        <table class="pg-table">
+            <thead>
+            <tr><th>Pedido</th><th>Fecha (UTC)</th><th>Recibe</th><th>Ciudad</th><th>Unidades</th><th>Estado</th><th class="text-end">Cambiar estado</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${pedidos}">
+                <td><a class="fw-bold" th:href="@{/despacho/pedidos/{id}(id=${p.id})}" th:text="'#' + ${p.id}">#1</a></td>
+                <td><span th:replace="~{fragments :: fecha(${p.fecha})}"></span></td>
+                <td th:text="${p.nombreEnvio}">Nombre</td>
+                <td th:text="${p.ciudad}">Ciudad</td>
+                <td th:text="${p.unidades}">1</td>
+                <td><span th:replace="~{fragments :: estado(${p.estado})}"></span></td>
+                <td>
+                    <form th:if="${p.siguienteEstado != null}" th:action="@{/despacho/pedidos/{id}/estado(id=${p.id})}"
+                          method="post" class="d-flex gap-2 justify-content-end">
+                        <input type="hidden" name="filtro" th:value="${estadoSel}">
+                        <select name="nuevo" class="form-select form-select-sm" style="width:auto" aria-label="Nuevo estado">
+                            <option th:each="e : ${destinos}" th:value="${e.name()}" th:text="${e.etiqueta}"
+                                    th:selected="${p.siguienteEstado == e}">Estado</option>
+                        </select>
+                        <button class="btn-pg sm">Cambiar</button>
+                    </form>
+                    <div class="text-end" th:if="${p.siguienteEstado == null}"><span class="tag tag-dark">Sin cambios</span></div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

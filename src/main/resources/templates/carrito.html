@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Carrito')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments :: titulo('Tu carrito', '')}"></div>
+    <ol th:replace="~{fragments :: pasos(1)}"></ol>
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <div class="pg-card p-5 text-center" th:if="${items.empty}">
+        <h2 class="h4">Tu carrito está vacío</h2>
+        <p class="text-muted mb-3">Agrega un par de pines y vuelve aquí para pagar.</p>
+        <a class="btn-pg" th:href="@{/catalogo}">Explorar el catálogo</a>
+    </div>
+
+    <div class="row g-4" th:unless="${items.empty}">
+        <div class="col-lg-8">
+            <div class="pg-table-wrap">
+                <table class="pg-table">
+                    <thead><tr><th>Producto</th><th>Precio</th><th>Cantidad</th><th class="num">Subtotal</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="i : ${items}">
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <img class="thumb" th:src="${i.producto.imagen}" th:alt="${i.producto.nombre}">
+                                <a class="fw-bold text-decoration-none" th:href="@{/producto/{id}(id=${i.producto.id})}" th:text="${i.producto.nombre}">Producto</a>
+                            </div>
+                        </td>
+                        <td><span th:replace="~{fragments :: precio(${i.producto.precio})}"></span></td>
+                        <td>
+                            <form th:action="@{/cliente/carrito/cambiar}" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="id" th:value="${i.producto.id}">
+                                <input type="number" name="cantidad" min="0" max="10" th:value="${i.cantidad}"
+                                       class="form-control form-control-sm" style="width:76px" aria-label="Cantidad" onchange="this.form.submit()">
+                                <button class="btn-pg light sm" title="Actualizar cantidad"><i class="bi bi-arrow-repeat"></i></button>
+                            </form>
+                        </td>
+                        <td class="num fw-bold"><span th:replace="~{fragments :: precio(${i.subtotal})}"></span></td>
+                        <td>
+                            <form th:action="@{/cliente/carrito/quitar}" method="post">
+                                <input type="hidden" name="id" th:value="${i.producto.id}">
+                                <button class="btn-pg pink sm" title="Quitar del carrito"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="pg-card p-4">
+                <h2>Resumen</h2>
+                <ul class="totals">
+                    <li class="grand"><span>Total</span><span th:replace="~{fragments :: precio(${total})}"></span></li>
+                </ul>
+                <div class="mt-3">
+                    <div class="meter" aria-hidden="true"><i th:style="'width:' + ${pctEnvio} + '%'"></i></div>
+                    <p class="small mt-2 mb-0" th:if="${faltaEnvio > 0}">
+                        Te faltan <b><span th:replace="~{fragments :: precio(${faltaEnvio})}"></span></b> para el envío gratis.
+                    </p>
+                    <p class="small mt-2 mb-0 fw-bold" th:if="${faltaEnvio == 0}">¡Tu envío es gratis!</p>
+                </div>
+                <a class="btn-pg block mt-4" th:href="@{/cliente/checkout}">Continuar con el envío <i class="bi bi-arrow-right"></i></a>
+                <a class="btn-pg light block mt-3" th:href="@{/catalogo}">Seguir comprando</a>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Pedidos')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments :: titulo('Todos los pedidos', 'Vista de solo lectura. Las ventas no incluyen pedidos cancelados.')}"></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="kpi dark"><b th:text="${totalPedidos}">0</b><span>Pedidos</span></div></div>
+        <div class="col-6 col-lg-3"><div class="kpi purple"><b th:text="'$' + ${#numbers.formatInteger(ventas, 1, 'POINT')}">$0</b><span>Ventas</span></div></div>
+        <div class="col-6 col-lg-3"><div class="kpi mint"><b th:text="${entregados}">0</b><span>Entregados</span></div></div>
+        <div class="col-6 col-lg-3"><div class="kpi pink"><b th:text="${cancelados}">0</b><span>Cancelados</span></div></div>
+    </div>
+
+    <div class="chips mb-4">
+        <a class="chip" th:classappend="${estadoSel == ''} ? 'on'" th:href="@{/admin/pedidos}">Todos</a>
+        <a class="chip" th:each="e : ${estados}" th:classappend="${estadoSel == e.name()} ? 'on'"
+           th:href="@{/admin/pedidos(estado=${e.name()})}" th:text="${e.etiqueta}">Estado</a>
+    </div>
+
+    <div class="pg-card p-5 text-center" th:if="${pedidos.empty}">
+        <h2 class="h4">No hay pedidos en este estado</h2>
+        <a class="btn-pg mt-2" th:href="@{/admin/pedidos}">Ver todos</a>
+    </div>
+
+    <div class="pg-table-wrap" th:unless="${pedidos.empty}">
+        <table class="pg-table">
+            <thead>
+            <tr><th>Pedido</th><th>Fecha (UTC)</th><th>Cliente</th><th>Unidades</th><th>Código</th><th class="num">Total</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${pedidos}">
+                <td><a class="fw-bold" th:href="@{/admin/pedidos/{id}(id=${p.id})}" th:text="'#' + ${p.id}">#1</a></td>
+                <td><span th:replace="~{fragments :: fecha(${p.fecha})}"></span></td>
+                <td th:text="${p.nombreEnvio}">Nombre</td>
+                <td th:text="${p.unidades}">1</td>
+                <td>
+                    <span class="tag tag-ok" th:if="${p.codigoDescuento != null}" th:text="${p.codigoDescuento}">CODIGO</span>
+                    <span class="text-muted" th:if="${p.codigoDescuento == null}">-</span>
+                </td>
+                <td class="num fw-bold"><span th:replace="~{fragments :: precio(${p.total})}"></span></td>
+                <td><span th:replace="~{fragments :: estado(${p.estado})}"></span></td>
+                <td class="text-end"><a class="btn-pg light sm" th:href="@{/admin/pedidos/{id}(id=${p.id})}">Ver</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

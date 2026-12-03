@@ -1,20 +1,36 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: cabecera('Registro')}"></head>
-<body class="bg-light">
+<head th:replace="~{fragments :: cabecera('Crear cuenta')}"></head>
+<body>
 <div th:replace="~{fragments :: menu}"></div>
-<div class="container mt-5" style="max-width:420px">
-    <h3 class="mb-3">Crear cuenta de cliente</h3>
-    <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
-    <form th:action="@{/registro}" method="post" class="card card-body shadow-sm">
-        <label class="form-label">Nombre</label>
-        <input type="text" name="nombre" class="form-control mb-3" th:value="${nombreVal}" required>
-        <label class="form-label">Correo</label>
-        <input type="email" name="correo" class="form-control mb-3" th:value="${correoVal}" required>
-        <label class="form-label">Contraseña (mín. 8, con letra y número)</label>
-        <input type="password" name="clave" class="form-control mb-3" required>
-        <button class="btn text-white" style="background:#6f42c1">Registrarme</button>
-    </form>
-</div>
+
+<main class="auth">
+    <section class="auth-art">
+        <div>
+            <h2 class="display-6">Colecciona sin perder el hilo de tus pedidos.</h2>
+            <p style="color:#cdbff0">Con tu cuenta ves el estado de cada compra y puedes cancelar mientras siga pagada.</p>
+        </div>
+        <p class="small mb-0" style="color:#cdbff0">Tu contraseña se guarda cifrada con BCrypt.</p>
+    </section>
+
+    <section class="auth-form">
+        <h1 class="h2 mb-1">Crear cuenta de cliente</h1>
+        <p class="text-muted mb-4">Solo necesitas un nombre, un correo y una contraseña.</p>
+        <div th:replace="~{fragments :: alertas}"></div>
+        <form th:action="@{/registro}" method="post">
+            <label class="form-label" for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" th:value="${nombreVal}" class="form-control mb-3" required>
+            <label class="form-label" for="correo">Correo</label>
+            <input type="email" id="correo" name="correo" th:value="${correoVal}" class="form-control mb-3" required>
+            <label class="form-label" for="clave">Contraseña</label>
+            <input type="password" id="clave" name="clave" class="form-control" required autocomplete="new-password">
+            <div class="form-text mb-4">Mínimo 8 caracteres, con al menos una letra y un número.</div>
+            <button class="btn-pg block">Crear mi cuenta</button>
+        </form>
+        <p class="mt-4 mb-0">¿Ya tienes cuenta? <a th:href="@{/login}">Inicia sesión</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
 </body>
 </html>

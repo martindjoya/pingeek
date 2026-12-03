@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Envío')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments :: titulo('¿A dónde lo enviamos?', '')}"></div>
+    <ol th:replace="~{fragments :: pasos(2)}"></ol>
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <form th:action="@{/cliente/resumen}" method="post" class="pg-card p-4" style="max-width:640px">
+        <div class="row g-3">
+            <div class="col-12">
+                <label class="form-label" for="nombre">Nombre de quien recibe</label>
+                <input type="text" id="nombre" name="nombre" th:value="${datos.nombre}" class="form-control">
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="direccion">Dirección</label>
+                <input type="text" id="direccion" name="direccion" th:value="${datos.direccion}" class="form-control">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="ciudad">Ciudad</label>
+                <input type="text" id="ciudad" name="ciudad" th:value="${datos.ciudad}" class="form-control">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="telefono">Teléfono</label>
+                <input type="text" id="telefono" name="telefono" th:value="${datos.telefono}" class="form-control">
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+            <button class="btn-pg">Ver resumen <i class="bi bi-arrow-right"></i></button>
+            <a class="btn-pg light" th:href="@{/cliente/carrito}">Volver al carrito</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

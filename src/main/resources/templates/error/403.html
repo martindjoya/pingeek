@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Sin permiso')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <div class="oops">
+        <div class="code">403</div>
+        <h1 class="h2 mt-3">No tienes permiso para ver esta página</h1>
+        <p class="text-muted mb-4">Tu rol no puede entrar aquí, o este pedido pertenece a otra cuenta.</p>
+        <a class="btn-pg" th:href="@{/catalogo}">Volver al catálogo</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

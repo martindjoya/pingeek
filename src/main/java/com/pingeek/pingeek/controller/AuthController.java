@@ -36,6 +36,7 @@ public class AuthController {
             return "login";
         }
         session.setAttribute("nombre", u.getNombre());
+        session.setAttribute("uid", u.getId());
         session.setAttribute("rol", u.getRol().name());
         return "redirect:/inicio";
     }

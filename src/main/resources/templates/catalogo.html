@@ -1,46 +1,64 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: cabecera('Catálogo')}"></head>
-<body class="bg-light">
+<body>
 <div th:replace="~{fragments :: menu}"></div>
-<div class="container mt-4">
-    <form th:action="@{/catalogo}" method="get" class="row g-2 mb-4">
-        <div class="col-md-5"><input type="text" name="q" th:value="${q}" class="form-control" placeholder="Buscar por nombre"></div>
-        <div class="col-md-4">
-            <select name="categoria" class="form-select">
-                <option value="">Todas las categorías</option>
-                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}" th:selected="${c.id == categoriaSel}"></option>
-            </select>
-        </div>
-        <div class="col-md-3"><button class="btn text-white w-100" style="background:#6f42c1">Buscar</button></div>
-    </form>
 
-    <div class="alert alert-warning" th:if="${pagina.empty}">No encontramos productos</div>
+<section class="hero">
+    <div class="hero-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="container">
+        <h1>Pines, stickers y más para tu lado geek</h1>
+        <p class="mt-3 mb-4 fs-5">Diseños propios para coleccionistas. Si dice disponible, está en stock.</p>
+        <form th:action="@{/catalogo}" method="get" class="search" role="search">
+            <input type="hidden" name="categoria" th:if="${categoriaSel != null}" th:value="${categoriaSel}">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" th:value="${q}" placeholder="Busca por nombre: Pin Neon, Sticker Pixel..." aria-label="Buscar productos">
+            <button class="btn-pg">Buscar</button>
+        </form>
+    </div>
+</section>
 
-    <div class="row row-cols-1 row-cols-md-4 g-3">
+<main class="container pb-5 pt-4">
+    <div class="chips mb-4">
+        <a class="chip" th:classappend="${categoriaSel == null} ? 'on'" th:href="@{/catalogo(q=${q})}">Todos</a>
+        <a class="chip" th:each="c : ${categorias}" th:classappend="${categoriaSel == c.id} ? 'on'"
+           th:href="@{/catalogo(categoria=${c.id}, q=${q})}" th:text="${c.nombre}">Categoría</a>
+    </div>
+
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <div class="pg-card p-5 text-center" th:if="${pagina.empty}">
+        <h2 class="h4">No encontramos productos</h2>
+        <p class="text-muted mb-3">Prueba con otra palabra o quita el filtro de categoría.</p>
+        <a class="btn-pg" th:href="@{/catalogo}">Ver todo el catálogo</a>
+    </div>
+
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-4" th:unless="${pagina.empty}">
         <div class="col" th:each="p : ${pagina.content}">
-            <div class="card h-100 shadow-sm">
-                <img th:src="${p.imagen}" class="card-img-top" alt="producto">
-                <div class="card-body">
-                    <h6 class="card-title" th:text="${p.nombre}"></h6>
-                    <p class="mb-1 fw-bold" th:text="'$' + ${#numbers.formatInteger(p.precio, 1, 'POINT')}"></p>
-                    <span class="badge bg-danger" th:if="${p.stock == 0}">Agotado</span>
-                    <span class="badge bg-success" th:if="${p.stock > 0}">Disponible</span>
+            <article class="pin-card" th:classappend="${p.stock == 0} ? 'out'">
+                <div class="pin-img">
+                    <img th:src="${p.imagen}" th:alt="${p.nombre}" loading="lazy">
+                    <span class="tag tag-out tilt" th:if="${p.stock == 0}">Agotado</span>
+                    <span class="tag tag-warn tilt" th:if="${p.stock gt 0 and p.stock le 5}" th:text="'Últimas ' + ${p.stock}">Últimas</span>
                 </div>
-                <div class="card-footer bg-white border-0">
-                    <a class="btn btn-outline-secondary btn-sm w-100" th:href="@{/producto/{id}(id=${p.id})}">Ver detalle</a>
+                <div class="pin-body">
+                    <span class="pin-cat" th:text="${p.categoria.nombre}">Categoría</span>
+                    <h2 class="pin-name"><a th:href="@{/producto/{id}(id=${p.id})}" th:text="${p.nombre}">Producto</a></h2>
+                    <div class="pin-price"><span th:replace="~{fragments :: precio(${p.precio})}"></span></div>
                 </div>
-            </div>
+            </article>
         </div>
     </div>
 
-    <nav class="mt-4 d-flex justify-content-center gap-2 align-items-center">
-        <a class="btn btn-outline-secondary btn-sm" th:if="${pagina.hasPrevious()}"
-           th:href="@{/catalogo(page=${pagina.number - 1}, q=${q}, categoria=${categoriaSel})}">« Anterior</a>
-        <span>Página <b th:text="${pagina.number + 1}"></b> de <b th:text="${pagina.totalPages == 0 ? 1 : pagina.totalPages}"></b></span>
-        <a class="btn btn-outline-secondary btn-sm" th:if="${pagina.hasNext()}"
-           th:href="@{/catalogo(page=${pagina.number + 1}, q=${q}, categoria=${categoriaSel})}">Siguiente »</a>
+    <nav class="d-flex justify-content-center align-items-center gap-3 mt-5" th:if="${pagina.totalPages gt 1}" aria-label="Páginas del catálogo">
+        <a class="btn-pg light sm" th:if="${pagina.hasPrevious()}"
+           th:href="@{/catalogo(page=${pagina.number - 1}, q=${q}, categoria=${categoriaSel})}"><i class="bi bi-arrow-left"></i> Anterior</a>
+        <span class="fw-bold">Página <span th:text="${pagina.number + 1}">1</span> de <span th:text="${pagina.totalPages}">1</span></span>
+        <a class="btn-pg light sm" th:if="${pagina.hasNext()}"
+           th:href="@{/catalogo(page=${pagina.number + 1}, q=${q}, categoria=${categoriaSel})}">Siguiente <i class="bi bi-arrow-right"></i></a>
     </nav>
-</div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
 </body>
 </html>

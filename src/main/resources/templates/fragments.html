@@ -4,29 +4,86 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${titulo} + ' | PinGeek'">PinGeek</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/pingeek.css}">
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 <body>
-<nav th:fragment="menu" class="navbar navbar-expand-lg navbar-dark" style="background:#6f42c1">
+
+<!-- Menú principal: cada rol ve solo sus opciones -->
+<nav th:fragment="menu" class="pg-nav navbar navbar-expand-lg" data-bs-theme="dark">
     <div class="container">
-        <a class="navbar-brand fw-bold" th:href="@{/catalogo}">📌 PinGeek</a>
-        <ul class="navbar-nav me-auto">
-            <li class="nav-item"><a class="nav-link" th:href="@{/catalogo}">Catálogo</a></li>
-            <li class="nav-item" th:if="${session.rol == 'CLIENTE'}"><a class="nav-link" th:href="@{/cliente/pedidos}">Mis pedidos</a></li>
-            <li class="nav-item" th:if="${session.rol == 'GESTOR'}"><a class="nav-link" th:href="@{/gestor/productos}">Productos</a></li>
-            <li class="nav-item" th:if="${session.rol == 'INVENTARIO'}"><a class="nav-link" th:href="@{/inventario/stock}">Stock</a></li>
-            <li class="nav-item" th:if="${session.rol == 'DESPACHADOR'}"><a class="nav-link" th:href="@{/despacho/pedidos}">Pedidos</a></li>
-            <li class="nav-item" th:if="${session.rol == 'ADMIN'}"><a class="nav-link" th:href="@{/admin/inventario}">Inventario</a></li>
-            <li class="nav-item" th:if="${session.rol == 'ADMIN'}"><a class="nav-link" th:href="@{/admin/pedidos}">Pedidos</a></li>
-            <li class="nav-item" th:if="${session.rol == 'ADMIN'}"><a class="nav-link" th:href="@{/admin/auditoria}">Auditoría</a></li>
-        </ul>
-        <div class="d-flex align-items-center text-white">
-            <span th:if="${session.rol != null}" class="me-3" th:text="${session.nombre} + ' (' + ${session.rol} + ')'"></span>
-            <a th:if="${session.rol != null}" class="btn btn-light btn-sm" th:href="@{/logout}">Cerrar sesión</a>
-            <a th:if="${session.rol == null}" class="btn btn-light btn-sm me-2" th:href="@{/login}">Ingresar</a>
-            <a th:if="${session.rol == null}" class="btn btn-outline-light btn-sm" th:href="@{/registro}">Registrarse</a>
+        <a class="pg-brand" th:href="@{/catalogo}"><span class="pg-pin"></span>PinGeek</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPg"
+                aria-controls="menuPg" aria-expanded="false" aria-label="Abrir menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuPg">
+            <ul class="navbar-nav me-auto gap-lg-1 mt-3 mt-lg-0">
+                <li class="nav-item"><a class="nav-link" th:href="@{/catalogo}">Catálogo</a></li>
+                <li class="nav-item" th:if="${session.rol == 'CLIENTE'}"><a class="nav-link" th:href="@{/cliente/pedidos}">Mis pedidos</a></li>
+                <li class="nav-item" th:if="${session.rol == 'CLIENTE'}">
+                    <a class="nav-link" th:href="@{/cliente/carrito}"><i class="bi bi-bag"></i> Carrito<span class="pg-count" th:if="${session.carrito != null and !session.carrito.isEmpty()}" th:text="${session.carrito.size()}"></span></a>
+                </li>
+                <li class="nav-item" th:if="${session.rol == 'GESTOR'}"><a class="nav-link" th:href="@{/gestor/productos}">Productos</a></li>
+                <li class="nav-item" th:if="${session.rol == 'INVENTARIO'}"><a class="nav-link" th:href="@{/inventario/stock}">Stock</a></li>
+                <li class="nav-item" th:if="${session.rol == 'DESPACHADOR'}"><a class="nav-link" th:href="@{/despacho/pedidos}">Pedidos</a></li>
+                <li class="nav-item" th:if="${session.rol == 'ADMIN'}"><a class="nav-link" th:href="@{/admin/inventario}">Inventario</a></li>
+                <li class="nav-item" th:if="${session.rol == 'ADMIN'}"><a class="nav-link" th:href="@{/admin/pedidos}">Pedidos</a></li>
+                <li class="nav-item" th:if="${session.rol == 'ADMIN'}"><a class="nav-link" th:href="@{/admin/auditoria}">Auditoría</a></li>
+            </ul>
+            <div class="d-flex align-items-center gap-2 pb-2 pb-lg-0">
+                <div class="pg-user" th:if="${session.rol != null}">
+                    <span class="pg-avatar" th:text="${#strings.substring(session.nombre, 0, 1)}">P</span>
+                    <span><span th:text="${session.nombre}">Nombre</span> <small th:text="${#strings.capitalize(#strings.toLowerCase(session.rol))}">Rol</small></span>
+                </div>
+                <a th:if="${session.rol != null}" class="btn-pg light sm" th:href="@{/logout}">Salir</a>
+                <a th:if="${session.rol == null}" class="btn-pg light sm" th:href="@{/login}">Ingresar</a>
+                <a th:if="${session.rol == null}" class="btn-pg sm" th:href="@{/registro}">Crear cuenta</a>
+            </div>
         </div>
     </div>
 </nav>
+
+<!-- Pie de página -->
+<footer th:fragment="pie" class="pg-foot">
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+        <span><b class="text-white">PinGeek</b> - proyecto académico, UTS</span>
+        <span>Datos y pagos ficticios. No se guardan datos de tarjeta.</span>
+    </div>
+</footer>
+
+<!-- Mensajes: "ok" y "error" vienen del controlador -->
+<div th:fragment="alertas">
+    <div class="pg-alert pg-alert-ok" role="status" th:if="${ok}"><i class="bi bi-check-circle-fill"></i><span th:text="${ok}"></span></div>
+    <div class="pg-alert pg-alert-err" role="alert" th:if="${error}"><i class="bi bi-exclamation-triangle-fill"></i><span th:text="${error}"></span></div>
+</div>
+
+<!-- Título de página -->
+<header th:fragment="titulo(t, s)" class="page-head">
+    <h1 th:text="${t}">Título</h1>
+    <p th:if="${s != ''}" th:text="${s}">Subtítulo</p>
+</header>
+
+<!-- Pasos de la compra: 1 carrito, 2 envío, 3 pago -->
+<ol th:fragment="pasos(actual)" class="steps" aria-label="Pasos de la compra">
+    <li th:class="${actual == 1 ? 'step on' : (actual > 1 ? 'step done' : 'step')}"><span>1</span>Carrito</li>
+    <li th:class="${actual == 2 ? 'step on' : (actual > 2 ? 'step done' : 'step')}"><span>2</span>Envío</li>
+    <li th:class="${actual == 3 ? 'step on' : (actual > 3 ? 'step done' : 'step')}"><span>3</span>Pago</li>
+</ol>
+
+<!-- Pieza: precio en pesos con punto de miles -->
+<span th:fragment="precio(v)" th:text="'$' + ${#numbers.formatInteger(v, 1, 'POINT')}">$0</span>
+
+<!-- Pieza: fecha y hora UTC -->
+<span th:fragment="fecha(f)" th:text="${#temporals.format(f, 'dd/MM/yyyy HH:mm')}">01/01/2026 00:00</span>
+
+<!-- Pieza: estado del pedido con su color -->
+<span th:fragment="estado(e)" class="tag" th:classappend="'st-' + ${e.name()}" th:text="${e.etiqueta}">Estado</span>
+
 </body>
 </html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Mis pedidos')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments :: titulo('Mis pedidos', 'Del más reciente al más antiguo. Puedes cancelar un pedido mientras siga en estado Pagado.')}"></div>
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <div class="pg-card p-5 text-center" th:if="${pedidos.empty}">
+        <h2 class="h4">Todavía no tienes pedidos</h2>
+        <p class="text-muted mb-3">Cuando compres, aquí verás cada pedido y por dónde va.</p>
+        <a class="btn-pg" th:href="@{/catalogo}">Ir al catálogo</a>
+    </div>
+
+    <div class="pg-table-wrap" th:unless="${pedidos.empty}">
+        <table class="pg-table">
+            <thead><tr><th>Pedido</th><th>Fecha (UTC)</th><th>Unidades</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${pedidos}">
+                <td><a class="fw-bold" th:href="@{/cliente/pedidos/{id}(id=${p.id})}" th:text="'#' + ${p.id}">#1</a></td>
+                <td><span th:replace="~{fragments :: fecha(${p.fecha})}"></span></td>
+                <td th:text="${p.unidades}">1</td>
+                <td class="num fw-bold"><span th:replace="~{fragments :: precio(${p.total})}"></span></td>
+                <td><span th:replace="~{fragments :: estado(${p.estado})}"></span></td>
+                <td class="text-end">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a class="btn-pg light sm" th:href="@{/cliente/pedidos/{id}(id=${p.id})}">Ver detalle</a>
+                        <form th:if="${p.cancelable}" th:action="@{/cliente/pedidos/{id}/cancelar(id=${p.id})}" method="post"
+                              onsubmit="return confirm('¿Cancelar este pedido? Devolveremos las unidades al inventario.')">
+                            <button class="btn-pg pink sm">Cancelar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Stock')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments :: titulo('Control de stock', 'Un ingreso suma unidades. Un ajuste acepta números negativos. Siempre se pide un motivo y el stock nunca baja de 0.')}"></div>
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <div class="mb-3" style="max-width:420px">
+        <input type="text" id="filtro" class="form-control" placeholder="Filtrar productos por nombre..." aria-label="Filtrar productos">
+    </div>
+
+    <div class="pg-table-wrap mb-5">
+        <table class="pg-table">
+            <thead><tr><th>Producto</th><th>Stock</th><th>Registrar movimiento</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${productos}" class="fila-producto" th:attr="data-nombre=${#strings.toLowerCase(p.nombre)}">
+                <td>
+                    <div class="d-flex align-items-center gap-3">
+                        <img class="thumb" th:src="${p.imagen}" th:alt="${p.nombre}">
+                        <span><b th:text="${p.nombre}">Producto</b><br><small class="text-muted" th:text="'#' + ${p.id}">#1</small></span>
+                    </div>
+                </td>
+                <td>
+                    <span class="tag tag-out" th:if="${p.stock == 0}">Agotado</span>
+                    <span class="tag tag-warn" th:if="${p.stock gt 0 and p.stock le 5}" th:text="${p.stock} + ' unid.'">3</span>
+                    <span class="tag tag-ok" th:if="${p.stock gt 5}" th:text="${p.stock} + ' unid.'">20</span>
+                </td>
+                <td>
+                    <form th:action="@{/inventario/stock/{id}(id=${p.id})}" method="post" class="d-flex flex-wrap gap-2">
+                        <select name="tipo" class="form-select form-select-sm" style="width:auto" aria-label="Tipo">
+                            <option value="INGRESO">Ingreso</option>
+                            <option value="AJUSTE">Ajuste</option>
+                        </select>
+                        <input type="number" name="cantidad" class="form-control form-control-sm" style="width:90px" placeholder="Cant." required aria-label="Cantidad">
+                        <input type="text" name="motivo" class="form-control form-control-sm" style="width:200px" placeholder="Motivo" required aria-label="Motivo">
+                        <button class="btn-pg sm">Registrar</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h4 mb-3">Últimos movimientos</h2>
+    <div class="pg-table-wrap">
+        <table class="pg-table">
+            <thead><tr><th>Fecha (UTC)</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Stock final</th><th>Usuario</th><th>Motivo</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${movimientos}">
+                <td><span th:replace="~{fragments :: fecha(${m.fecha})}"></span></td>
+                <td th:text="${m.producto.nombre}">Producto</td>
+                <td><span class="tag tag-info" th:text="${m.tipo}">TIPO</span></td>
+                <td>
+                    <b th:classappend="${m.cantidad lt 0} ? 'text-danger' : 'text-success'"
+                       th:text="(${m.cantidad gt 0} ? '+' : '') + ${m.cantidad}">+1</b>
+                </td>
+                <td th:text="${m.stockResultante}">10</td>
+                <td th:text="${m.usuario}">Usuario</td>
+                <td th:text="${m.motivo}">Motivo</td>
+            </tr>
+            <tr th:if="${movimientos.empty}"><td colspan="7" class="text-center text-muted py-4">Todavía no hay movimientos.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+
+<script>
+    document.getElementById('filtro').addEventListener('input', function () {
+        var q = this.value.toLowerCase().trim();
+        document.querySelectorAll('.fila-producto').forEach(function (f) {
+            f.style.display = f.dataset.nombre.indexOf(q) === -1 ? 'none' : '';
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Pedido confirmado')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5" style="max-width:760px">
+    <div class="text-center pt-5 pb-4">
+        <span class="stamp">¡Pago aprobado!</span>
+        <p class="fs-5 mt-4 mb-1">Tu pedido <b th:text="'#' + ${pedido.id}">#1</b> quedó registrado.</p>
+        <span th:replace="~{fragments :: estado(${pedido.estado})}"></span>
+    </div>
+
+    <div class="pg-card p-4 mb-4">
+        <h2>Resumen</h2>
+        <ul class="totals">
+            <li th:each="d : ${pedido.detalles}">
+                <span th:text="${d.nombreProducto} + ' x' + ${d.cantidad}">Producto x1</span>
+                <b><span th:replace="~{fragments :: precio(${d.subtotal})}"></span></b>
+            </li>
+            <li><span>Subtotal</span><span th:replace="~{fragments :: precio(${pedido.subtotal})}"></span></li>
+            <li th:if="${pedido.descuento > 0}">
+                <span>Descuento <b th:text="${pedido.codigoDescuento}">CODIGO</b></span>
+                <b>-<span th:replace="~{fragments :: precio(${pedido.descuento})}"></span></b>
+            </li>
+            <li>
+                <span>Envío</span>
+                <span class="tag tag-ok" th:if="${pedido.envio == 0}">Gratis</span>
+                <th:block th:if="${pedido.envio > 0}"><span th:replace="~{fragments :: precio(${pedido.envio})}"></span></th:block>
+            </li>
+            <li class="grand"><span>Total pagado</span><span th:replace="~{fragments :: precio(${pedido.total})}"></span></li>
+        </ul>
+        <p class="text-muted mt-3 mb-0" th:text="'Envío a: ' + ${pedido.nombreEnvio} + ', ' + ${pedido.direccion} + ', ' + ${pedido.ciudad}">Envío</p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-3 justify-content-center">
+        <a class="btn-pg" th:href="@{/cliente/pedidos/{id}(id=${pedido.id})}">Seguir mi pedido</a>
+        <a class="btn-pg light" th:href="@{/catalogo}">Volver al catálogo</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

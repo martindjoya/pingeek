@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Resumen y pago')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments :: titulo('Revisa y paga', '')}"></div>
+    <ol th:replace="~{fragments :: pasos(3)}"></ol>
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="pg-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h2>Envío</h2>
+                    <a class="btn-pg light sm" th:href="@{/cliente/checkout}">Cambiar</a>
+                </div>
+                <p class="mb-0">
+                    <b th:text="${datos.nombre}">Nombre</b><br>
+                    <span th:text="${datos.direccion} + ', ' + ${datos.ciudad}">Dirección</span><br>
+                    <span class="text-muted" th:text="'Tel. ' + ${datos.telefono}">Tel.</span>
+                </p>
+            </div>
+
+            <div class="pg-card p-4">
+                <h2>Tus productos</h2>
+                <ul class="totals">
+                    <li th:each="i : ${items}">
+                        <span class="d-flex align-items-center gap-3">
+                            <img class="thumb" th:src="${i.producto.imagen}" th:alt="${i.producto.nombre}">
+                            <span><b th:text="${i.producto.nombre}">Producto</b><br><small class="text-muted" th:text="'x' + ${i.cantidad}">x1</small></span>
+                        </span>
+                        <b><span th:replace="~{fragments :: precio(${i.subtotal})}"></span></b>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <aside class="col-lg-5">
+            <div class="pg-card p-4 mb-4">
+                <h2>Código de descuento</h2>
+                <form th:if="${codigo == null}" th:action="@{/cliente/descuento}" method="post" class="d-flex gap-2">
+                    <input type="text" name="codigo" class="form-control" placeholder="Ej. PINGEEK10" aria-label="Código de descuento">
+                    <button class="btn-pg dark">Aplicar</button>
+                </form>
+                <div th:if="${codigo != null}" class="d-flex justify-content-between align-items-center">
+                    <span class="tag tag-ok fs-6"><i class="bi bi-ticket-perforated"></i> <span th:text="${codigo}">CODIGO</span> (-<span th:text="${porcentaje}">10</span>%)</span>
+                    <form th:action="@{/cliente/descuento/quitar}" method="post">
+                        <button class="btn-pg light sm">Quitar</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="pg-card p-4">
+                <h2>Total</h2>
+                <ul class="totals">
+                    <li><span>Subtotal</span><span th:replace="~{fragments :: precio(${subtotal})}"></span></li>
+                    <li th:if="${descuento > 0}">
+                        <span>Descuento</span>
+                        <b>-<span th:replace="~{fragments :: precio(${descuento})}"></span></b>
+                    </li>
+                    <li>
+                        <span>Envío</span>
+                        <span class="tag tag-ok" th:if="${envio == 0}">Gratis</span>
+                        <th:block th:if="${envio > 0}"><span th:replace="~{fragments :: precio(${envio})}"></span></th:block>
+                    </li>
+                    <li class="grand"><span>Total a pagar</span><span th:replace="~{fragments :: precio(${total})}"></span></li>
+                </ul>
+
+                <form th:action="@{/cliente/pagar}" method="post" class="mt-3">
+                    <label class="form-label" for="tarjeta">Tarjeta de prueba (pago simulado)</label>
+                    <input type="text" id="tarjeta" name="tarjeta" value="4242424242424242" class="form-control" autocomplete="off">
+                    <div class="form-text mb-3">4242 4242 4242 4242 se aprueba. 4000 0000 0000 0002 se rechaza. No se guarda ningún dato de tarjeta.</div>
+                    <button class="btn-pg mint block"><i class="bi bi-lock-fill"></i> Pagar ahora</button>
+                </form>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

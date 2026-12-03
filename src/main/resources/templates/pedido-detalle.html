@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Pedido')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <a th:href="@{${volver}}" class="d-inline-block mt-4 fw-bold text-decoration-none">
+        <i class="bi bi-arrow-left"></i> Volver a <span th:text="${volverTexto}">la lista</span>
+    </a>
+
+    <header class="page-head d-flex flex-wrap align-items-center gap-3">
+        <h1 th:text="'Pedido #' + ${pedido.id}">Pedido</h1>
+        <span th:replace="~{fragments :: estado(${pedido.estado})}"></span>
+    </header>
+
+    <div th:replace="~{fragments :: alertas}"></div>
+
+    <div class="pg-card p-4 mb-4">
+        <div class="pg-alert pg-alert-err mb-0" th:if="${pedido.estado.name() == 'CANCELADO'}">
+            <i class="bi bi-x-octagon-fill"></i><span>Este pedido fue cancelado y las unidades volvieron al inventario.</span>
+        </div>
+        <ol class="track" th:unless="${pedido.estado.name() == 'CANCELADO'}" aria-label="Seguimiento del pedido">
+            <li th:classappend="${pedido.progreso == 1 ? 'done now' : (pedido.progreso > 1 ? 'done' : '')}">Pagado</li>
+            <li th:classappend="${pedido.progreso == 2 ? 'done now' : (pedido.progreso > 2 ? 'done' : '')}">En preparación</li>
+            <li th:classappend="${pedido.progreso == 3 ? 'done now' : (pedido.progreso > 3 ? 'done' : '')}">Enviado</li>
+            <li th:classappend="${pedido.progreso == 4 ? 'done now' : ''}">Entregado</li>
+        </ol>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="pg-card p-4">
+                <h2>Productos</h2>
+                <ul class="totals">
+                    <li th:each="d : ${pedido.detalles}">
+                        <span th:text="${d.nombreProducto} + ' x' + ${d.cantidad}">Producto x1</span>
+                        <b><span th:replace="~{fragments :: precio(${d.subtotal})}"></span></b>
+                    </li>
+                    <li><span>Subtotal</span><span th:replace="~{fragments :: precio(${pedido.subtotal})}"></span></li>
+                    <li th:if="${pedido.descuento > 0}">
+                        <span>Descuento <span class="tag tag-ok" th:text="${pedido.codigoDescuento}">CODIGO</span></span>
+                        <b>-<span th:replace="~{fragments :: precio(${pedido.descuento})}"></span></b>
+                    </li>
+                    <li>
+                        <span>Envío</span>
+                        <span class="tag tag-ok" th:if="${pedido.envio == 0}">Gratis</span>
+                        <th:block th:if="${pedido.envio > 0}"><span th:replace="~{fragments :: precio(${pedido.envio})}"></span></th:block>
+                    </li>
+                    <li class="grand"><span>Total</span><span th:replace="~{fragments :: precio(${pedido.total})}"></span></li>
+                </ul>
+            </div>
+        </div>
+
+        <aside class="col-lg-5">
+            <div class="pg-card p-4 mb-4">
+                <h2>Datos del pedido</h2>
+                <p class="mb-2">
+                    <b th:text="${pedido.nombreEnvio}">Nombre</b><br>
+                    <span th:text="${pedido.direccion} + ', ' + ${pedido.ciudad}">Dirección</span><br>
+                    <span class="text-muted" th:text="'Tel. ' + ${pedido.telefono}">Tel.</span>
+                </p>
+                <p class="small text-muted mb-0">
+                    Pagado el <span th:replace="~{fragments :: fecha(${pedido.fecha})}"></span> (UTC)<br>
+                    <th:block th:if="${pedido.estadoActualizadoPor != null}">
+                        Último cambio de estado por <b th:text="${pedido.estadoActualizadoPor}">Usuario</b>
+                        el <span th:replace="~{fragments :: fecha(${pedido.estadoActualizadoEn})}"></span> (UTC)
+                    </th:block>
+                </p>
+            </div>
+
+            <form th:if="${puedeCancelar}" th:action="@{/cliente/pedidos/{id}/cancelar(id=${pedido.id})}" method="post"
+                  onsubmit="return confirm('¿Cancelar este pedido? Devolveremos las unidades al inventario.')">
+                <button class="btn-pg pink block"><i class="bi bi-x-circle"></i> Cancelar este pedido</button>
+            </form>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>

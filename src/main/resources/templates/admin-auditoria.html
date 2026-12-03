@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: cabecera('Auditoría')}"></head>
+<body>
+<div th:replace="~{fragments :: menu}"></div>
+
+<main class="container pb-5">
+    <div th:replace="~{fragments :: titulo('Auditoría', 'Registro de lo que hizo cada usuario. Solo se puede consultar: no se edita ni se borra.')}"></div>
+
+    <form th:action="@{/admin/auditoria}" method="get" class="pg-card p-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="usuario">Usuario</label>
+                <input type="text" id="usuario" name="usuario" th:value="${fUsuario}" class="form-control" placeholder="Ej. Despachador">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="accion">Acción</label>
+                <select id="accion" name="accion" class="form-select">
+                    <option value="">Todas</option>
+                    <option th:each="a : ${acciones}" th:value="${a}" th:text="${a}" th:selected="${a == fAccion}">ACCION</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="desde">Desde</label>
+                <input type="date" id="desde" name="desde" th:value="${fDesde}" class="form-control">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label" for="hasta">Hasta</label>
+                <input type="date" id="hasta" name="hasta" th:value="${fHasta}" class="form-control">
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button class="btn-pg"><i class="bi bi-funnel"></i> Filtrar</button>
+                <a class="btn-pg light" th:href="@{/admin/auditoria}">Limpiar</a>
+            </div>
+        </div>
+    </form>
+
+    <p class="fw-semibold mb-2"><span th:text="${pagina.totalElements}">0</span> registros (fechas en UTC)</p>
+
+    <div class="pg-card p-5 text-center" th:if="${pagina.empty}">
+        <h2 class="h4">No hay registros con esos filtros</h2>
+        <p class="text-muted mb-3">Cambia las fechas o quita algún filtro.</p>
+        <a class="btn-pg" th:href="@{/admin/auditoria}">Ver todos los registros</a>
+    </div>
+
+    <div class="pg-table-wrap" th:unless="${pagina.empty}">
+        <table class="pg-table">
+            <thead><tr><th>Fecha (UTC)</th><th>Usuario</th><th>Acción</th><th>Objeto</th><th>Detalle</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${pagina.content}">
+                <td class="text-nowrap"><span th:replace="~{fragments :: fecha(${a.fecha})}"></span></td>
+                <td th:text="${a.usuario}">Usuario</td>
+                <td><span class="tag tag-purple" th:text="${a.accion}">ACCION</span></td>
+                <td th:text="${a.objeto}">Objeto</td>
+                <td th:text="${a.detalle}">Detalle</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="d-flex justify-content-center align-items-center gap-3 mt-4" th:if="${pagina.totalPages gt 1}" aria-label="Páginas de auditoría">
+        <a class="btn-pg light sm" th:if="${pagina.hasPrevious()}"
+           th:href="@{/admin/auditoria(page=${pagina.number - 1}, usuario=${fUsuario}, accion=${fAccion}, desde=${fDesde}, hasta=${fHasta})}"><i class="bi bi-arrow-left"></i> Anterior</a>
+        <span class="fw-bold">Página <span th:text="${pagina.number + 1}">1</span> de <span th:text="${pagina.totalPages}">1</span></span>
+        <a class="btn-pg light sm" th:if="${pagina.hasNext()}"
+           th:href="@{/admin/auditoria(page=${pagina.number + 1}, usuario=${fUsuario}, accion=${fAccion}, desde=${fDesde}, hasta=${fHasta})}">Siguiente <i class="bi bi-arrow-right"></i></a>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments :: pie}"></footer>
+</body>
+</html>
